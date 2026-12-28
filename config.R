@@ -42,3 +42,8 @@ get_report_config <- function(report_inputs_dir) {
   }
   yaml::read_yaml(path)
 }
+
+#' Settings for MOCK mode, when no results exist yet.
+#'
+#' TODO [STUDY]: add any field your report text reads, with the planned value.
+mock_report_config <- function() list(min_cell_count_applied = 5L)

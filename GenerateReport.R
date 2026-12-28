@@ -32,6 +32,12 @@
 #      default-in-spirit: it exists so the repo stays runnable in the
 #      workspace with no export present.
 #
+#   5. MOCK mode, when nothing above exists or REPORT_MODE=mock is set. The
+#      document renders with "xx" in place of every result, so co-authors can
+#      review the layout and the phenotype definitions (Supplementary Tables S2
+#      and S3) before the analysis runs. The title page says MOCK. A source that
+#      exists but is broken still stops with an error.
+#
 # The chosen source, and whether it is real or synthetic data, is announced
 # loudly on startup. That banner is the point of the ordering above: the
 # failure mode worth engineering against is rendering synthetic numbers and
@@ -50,6 +56,7 @@
 #   Rscript GenerateReport.R                       # auto-resolve (see above)
 #   RESULTS_DIR=/path/to/results Rscript GenerateReport.R
 #   REPORT_OUTPUT_DIR=/where/to/write Rscript GenerateReport.R
+#   REPORT_MODE=mock Rscript GenerateReport.R      # shells only, no results
 ################################################################################
 
 if (file.exists("renv/activate.R")) source("renv/activate.R")
@@ -200,20 +207,22 @@ EXTRACT_DIR <- file.path(EXPORT_DIR, ".extracted")
                 synthetic = TRUE))
   }
 
-  stop(
-    "No results found.\n\n",
-    "Do one of:\n",
+  message(
+    "[report] No results found, so rendering in MOCK mode. To render results, do one of:\n",
     "  - copy an approved export .zip into ", EXPORT_DIR, "/ (created for you), or\n",
     "  - set RESULTS_DIR to a directory containing report_inputs/",
     if (length(SCORE_SUBDIRS)) paste0(" and ", SCORE_SUBDIRS[[1]], "/") else "", ", or\n",
     "  - run your analysis-core repo's pipeline so ", ANALYSIS_CORE_OUTPUT_DIR,
     " exists.\n"
   )
+  NULL
 }
 
 if (!dir.exists(EXPORT_DIR)) dir.create(EXPORT_DIR, showWarnings = FALSE)
 
-src         <- .resolve_source()
+src <- if (identical(tolower(Sys.getenv("REPORT_MODE")), "mock")) NULL else .resolve_source()
+if (is.null(src)) src <- list(dir = NULL, label = "none (MOCK: shells, no results)", synthetic = FALSE, mock = TRUE)
+src$mock    <- isTRUE(src$mock)
 results_dir <- src$dir
 
 # Default output location. Writing next to the results is right for a
@@ -226,7 +235,7 @@ results_dir <- src$dir
   b <- normalizePath(EXTRACT_DIR, mustWork = FALSE)
   identical(a, b) || startsWith(a, paste0(b, .Platform$file.sep))
 }
-default_output <- if (.in_extraction(results_dir)) "reports" else results_dir
+default_output <- if (src$mock || .in_extraction(results_dir)) "reports" else results_dir
 output_dir     <- Sys.getenv("REPORT_OUTPUT_DIR", unset = default_output)
 if (!dir.exists(output_dir)) dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -244,14 +253,14 @@ if (isTRUE(src$synthetic)) {
   message("  into ", EXPORT_DIR, "/ and re-run this script.")
 } else {
   message("  DATA SOURCE: ", src$label)
-  message("  ", normalizePath(results_dir, mustWork = FALSE))
+  if (!src$mock) message("  ", normalizePath(results_dir, mustWork = FALSE))
 }
 message(bar, "\n")
 
-report_inputs_dir <- file.path(results_dir, "report_inputs")
+report_inputs_dir <- if (src$mock) NULL else file.path(results_dir, "report_inputs")
 
 source("config.R")
-config <- get_report_config(report_inputs_dir)
+config <- if (src$mock) mock_report_config() else get_report_config(report_inputs_dir)
 
 # The database this run actually describes, straight from the artifact the
 # extract step wrote. A second, independent check that the numbers about to
@@ -268,12 +277,13 @@ model_dirs <- if (length(SCORE_SUBDIRS)) {
   character(0)
 }
 
-message("Generating Word report from ", results_dir, " ...")
+message("Generating Word report from ", if (src$mock) "no results (MOCK mode)" else results_dir, " ...")
 report_path <- generate_report(
   output_dir        = output_dir,
   model_dirs        = model_dirs,
   report_inputs_dir = report_inputs_dir,
-  config            = config
+  config            = config,
+  source_info       = src
 )
 message("Done: ", report_path)
 if (isTRUE(src$synthetic)) {

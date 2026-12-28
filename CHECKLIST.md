@@ -26,6 +26,17 @@ dependency (extract in the analysis repo, render here).
       `report_inputs/_report_config.yaml` **with no `connection_details`
       argument on the render side** — the extract/render split is the whole
       point; see the migration plan's "load-bearing refactor" section
+- [ ] **Standard supplement filled in** ([docs/PHENOTYPE_TABLES.md](docs/PHENOTYPE_TABLES.md)):
+      S1 source data, S2 computable phenotypes, S3 cohort and variable definitions.
+      The study's own supplementary tables start at S4
+  - [ ] `inst/phenotype_spec.csv`: every phenotype the study uses, with its catalog id
+  - [ ] `inst/phenotype_comparisons.csv`: an OHDSI and a CIPHER row for each, even
+        when nothing matched
+  - [ ] `inst/variable_definitions.csv`: every `[TO WRITE]` row replaced
+  - [ ] `Rscript extras/build_phenotype_inventory.R` run and its output committed
+  - [ ] `Rscript extras/build_phenotype_review.R` file reviewed by the study lead; no
+        † or `[To draft]` left before submission
+- [ ] `docs/REPORT_INPUTS.md` lists every file the extract writes
 - [ ] `generate_report()` in `R/report_dispatch.R` implemented; every
       `TODO [STUDY]` resolved (`grep -rn "TODO \[STUDY\]" . --include="*.R"`)
 - [ ] `renv::install("Duke-Vascular-Informatics/omop-report-toolkit@<sha>")`
@@ -80,6 +91,9 @@ repo keeps only the extract layer, and must end up with **no**
       and produces the report with no VPN and no database
 - [ ] **Exit criterion:** report renders byte-identical (barring the
       generation date) to the last report generated before the split
+
+- [ ] After the byte-identical check, not before: phenotype tables moved to the
+      standard supplement ([docs/PHENOTYPE_TABLES.md](docs/PHENOTYPE_TABLES.md))
 
 ### B3. Retire the old location
 - [ ] Report code deleted from the analysis-core repo — not left as dead

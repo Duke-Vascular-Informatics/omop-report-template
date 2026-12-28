@@ -33,6 +33,14 @@ Shared baseline (applies first):
 - No `study_params.yaml` here — see `config.R`'s header. Report parameters
   come from `_report_config.yaml`, written by the analysis-core repo's
   extract step, not duplicated in this repo.
+- **The supplement always opens with S1 source data, S2 computable phenotypes and S3
+  cohort and variable definitions**, from `R/phenotype_tables.R`. Read
+  `docs/PHENOTYPE_TABLES.md` before touching them. Change the content in `inst/`, not
+  the layout; never hand-edit `inst/phenotype_inventory.csv` or the code lists, which
+  `extras/build_phenotype_inventory.R` overwrites. That script reads
+  `../phenotype_library/catalog.yaml` at development time only, never at render time.
+- Reports are named `<study>_report_<yyyymmdd>.docx` and never overwritten
+  (`next_report_path()`): a co-author's copy may hold comments.
 - Repo visibility (private/public) follows the sibling analysis-core repo's
   visibility, not a repo-specific decision.
 
@@ -41,6 +49,8 @@ Shared baseline (applies first):
 | Step | File | What it does |
 |------|------|---------------|
 | — | `GenerateReport.R` | Entry point. `Rscript GenerateReport.R` — resolves its data source automatically (see below). |
+| dev | `extras/build_phenotype_inventory.R` | Rebuilds the static inputs to Table S2 from the catalog and the analysis repo. |
+| dev | `extras/build_phenotype_review.R` | Writes S2 and S3 as a Word file for co-author review. |
 
 **Data source resolution** (first match wins), implemented in
 `GenerateReport.R`:
@@ -54,6 +64,8 @@ Shared baseline (applies first):
 3. Already-unzipped content in `export_data/`.
 4. `ANALYSIS_CORE_OUTPUT_DIR` (set near the top of `GenerateReport.R`) — the
    synthetic dev-container run of the sibling analysis-core repo.
+5. MOCK mode, when none of these exists or `REPORT_MODE=mock` is set: every
+   result prints as `xx`, and the title page says MOCK.
 
 The chosen source is announced in a banner on startup, and a synthetic
 render prints an explicit "do not circulate as a real result" warning at the
@@ -73,8 +85,8 @@ there is silently destroyed by the next render of a new export.
 `REPORT_OUTPUT_DIR` overrides.
 
 There is no Step 1/2/9 numbering here — that convention belongs to the
-analysis-core repo's Strategus or `workflow/01–09` pipeline. This repo has
-exactly one script.
+analysis-core repo's Strategus or `workflow/01–09` pipeline. Rendering takes
+exactly one script; the `extras/` scripts are development-time only.
 
 ### TODO [STUDY] markers
 
