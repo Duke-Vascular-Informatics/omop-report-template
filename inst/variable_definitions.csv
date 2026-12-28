@@ -1,0 +1,11 @@
+section,variable,definition,source
+Cohort and index date,Index date (T0),"[TO WRITE: the entry event, which record types count, and first or every event]",
+Cohort and index date,Study period,"[TO WRITE: first and last eligible index date]",
+Cohort and index date,Prior observation,"[TO WRITE: days of continuous observation required before T0]",observation_period
+Cohort and index date,Inclusion criteria,"[TO WRITE: one row per criterion, each with its window relative to T0]",
+Cohort and index date,Exclusion criteria,"[TO WRITE: one row per criterion, each with its window relative to T0]",
+Cohort and index date,Follow-up,"[TO WRITE: start, end and censoring rules]",
+Outcomes,Primary outcome,"[TO WRITE: events that count, time at risk, and how repeat events are handled]",
+Exposures,Exposure groups,"[TO WRITE: assignment rule and window, or delete this row]",
+Covariates,Timing,"[TO WRITE: the look-back window that applies unless a row says otherwise]",
+Subgroups and sensitivity analyses,Subgroups,"[TO WRITE: definition and time point of each]",

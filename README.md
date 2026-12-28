@@ -41,8 +41,13 @@ CDM connection — that content belongs in bucket 2.
 ```
 GenerateReport.R           entry point — resolves its data source automatically
 config.R                   reads report_inputs/_report_config.yaml (no study_params.yaml here)
-R/report_dispatch.R        TODO [STUDY] stub — your report composition goes here
-R/report_helpers.R         TODO [STUDY] stub — your study-specific table/figure builders
+R/report_dispatch.R        starter report — add your study's tables, figures and text
+R/report_helpers.R         formatting and file-name helpers, then your study's builders
+R/phenotype_tables.R       the standard supplement: S1 source data, S2 computable phenotypes, S3 definitions
+inst/                      phenotype and variable definitions behind S2 and S3 (study design, no results)
+extras/                    development-time builders: phenotype inventory, review document for co-authors
+docs/PHENOTYPE_TABLES.md   structure and column reference for the standard supplement
+docs/REPORT_INPUTS.md      contract for the files the analysis repo writes
 export_data/README.md       Secure-environment export drop-zone (gitignored except this file)
 CHECKLIST.md               new report-repo (Path A) / extraction from an existing repo (Path B)
 CLAUDE.md                  local-wrapper AI instructions — rewrite after creating a repo from this
@@ -71,6 +76,9 @@ Rscript -e 'cat(.libPaths()[1], "\n")'   # must print renv/library/..., not the 
 Rscript GenerateReport.R
 ```
 
+With no results yet, the script renders in MOCK mode: `xx` for every result, with
+the phenotype and cohort definitions in place, so co-authors can review them early.
+
 Find everything that needs a decision:
 
 ```bash
@@ -85,6 +93,14 @@ in having its `TODO [STUDY]` markers resolved:
 | Repo | Read it for |
 |---|---|
 | [`pad-amp-nhd-prog-report`](https://github.com/Duke-Vascular-Informatics/pad-amp-nhd-prog-report) | The completed Path-B extraction: a real `R/report_dispatch.R`-equivalent (`R/report_extended.R`), a real `SCORE_SUBDIRS`-equivalent (three per-model result folders), and the provenance note recording a byte-for-byte verification against the pre-split report |
+
+## The standard supplement
+
+Every report opens its supplement with the same three tables: **S1** source data,
+**S2** computable phenotypes, **S3** cohort and variable definitions. S2 gives each
+phenotype's clinical definition, codes and ATLAS entry, and compares it with
+published phenotypes (OHDSI Phenotype Library, VA CIPHER) and our own earlier ones.
+See [docs/PHENOTYPE_TABLES.md](docs/PHENOTYPE_TABLES.md).
 
 ## Non-negotiables
 
